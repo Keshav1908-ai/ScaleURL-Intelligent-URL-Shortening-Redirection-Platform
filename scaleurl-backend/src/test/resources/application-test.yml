@@ -1,0 +1,50 @@
+# Test profile. Datasource and Redis coordinates are injected at runtime by
+# TestInfrastructure (embedded PostgreSQL + embedded redis-server).
+server:
+  tomcat:
+    # Concurrency tests open ~100 connections at once; the default backlog (100) can refuse some.
+    accept-count: 1000
+app:
+  bcrypt-strength: 4
+  jwt:
+    # Test-only key; never used outside the test JVM.
+    secret: test-signing-key-0123456789-abcdefghijklmnopqrstuvwxyz
+    allow-ephemeral-secret: false
+  analytics:
+    dedupe-window: 0s
+    flush-interval: 20ms
+    trust-country-header: true
+  rate-limit:
+    policies:
+      auth:
+        limit: 100000
+        window: 1m
+      create-guest:
+        limit: 100000
+        window: 1m
+      create-user:
+        limit: 100000
+        window: 1m
+      check-alias:
+        limit: 100000
+        window: 1m
+      redirect:
+        limit: 1000000
+        window: 1m
+      api:
+        limit: 1000000
+        window: 1m
+  cleanup:
+    cron: "-"
+  mail:
+    log-reset-links: false
+
+spring:
+  datasource:
+    hikari:
+      maximum-pool-size: 30
+
+logging:
+  level:
+    root: WARN
+    com.scaleurl: INFO

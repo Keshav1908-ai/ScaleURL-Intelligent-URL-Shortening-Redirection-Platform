@@ -1,0 +1,15 @@
+# Local development profile (active by default).
+app:
+  jwt:
+    allow-ephemeral-secret: true
+  analytics:
+    trust-country-header: ${TRUST_COUNTRY_HEADER:true}
+  mail:
+    log-reset-links: true
+
+logging:
+  level:
+    com.scaleurl: DEBUG
+    org.springframework.security: INFO
+  pattern:
+    console: "%d{HH:mm:ss.SSS} %highlight(%-5level) [%X{requestId:-system}] %cyan(%logger{36}) - %msg%n"

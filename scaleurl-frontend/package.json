@@ -1,0 +1,50 @@
+{
+  "name": "scaleurl-frontend",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "node node_modules/vite/bin/vite.js",
+    "build": "node node_modules/typescript/bin/tsc -b && node node_modules/vite/bin/vite.js build",
+    "preview": "node node_modules/vite/bin/vite.js preview",
+    "typecheck": "node node_modules/typescript/bin/tsc -b",
+    "test": "node node_modules/vitest/vitest.mjs run",
+    "e2e": "node e2e/smoke.mjs",
+    "simulate": "node ../scripts/simulate-traffic.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/instrument-sans": "^5.3.1",
+    "@fontsource-variable/martian-mono": "^5.3.1",
+    "@hookform/resolvers": "^7.0.22",
+    "@tanstack/react-query": "^5.108.8",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "lucide-react": "^1.94.0",
+    "motion": "^15.0.3",
+    "qrcode.react": "^4.2.0",
+    "radix-ui": "^1.9.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-hook-form": "^7.93.0",
+    "react-router-dom": "^7.18.8",
+    "recharts": "^3.11.3",
+    "sonner": "^2.0.8",
+    "tailwind-merge": "^3.7.3",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "@testing-library/react": "^16.3.3",
+    "@types/node": "^24.0.0",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "jsdom": "^26.1.0",
+    "tailwindcss": "^4.3.5",
+    "typescript": "~5.9.3",
+    "vite": "^8.4.4",
+    "vitest": "^5.1.2",
+    "playwright-core": "^1.66.1"
+  },
+  "//": "Scripts call each tool's JS entry point through node so they also work in folders whose path contains '&' (npm's Windows .cmd shims do not)."
+}

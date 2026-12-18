@@ -1,0 +1,197 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/instrument-sans';
+@import '@fontsource-variable/martian-mono';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * ScaleURL tokens. Night/indigo/cyan come from the product spec; every other
+ * step is derived so both themes share one vocabulary:
+ *   bg      – page            panel   – raised surface      sunken – inputs/wells
+ *   line    – hairlines       ink     – primary text        muted  – secondary text
+ *   primary – actions (indigo)          signal – live traffic only (cyan)
+ */
+:root {
+  --bg: #f6f7fb;
+  --panel: #ffffff;
+  --sunken: #eef0f6;
+  --line: #e1e4ee;
+  --line-strong: #cdd2e0;
+  --ink: #0e1324;
+  --ink-2: #333a52;
+  --muted: #646c84;
+  --primary: #4f46e5;
+  --primary-hover: #4338ca;
+  --primary-soft: #eceafd;
+  --on-primary: #ffffff;
+  --signal: #0891b2;
+  --signal-soft: #dff4f9;
+  --good: #15803d;
+  --good-soft: #e3f4e8;
+  --warn: #b45309;
+  --warn-soft: #fbf0dc;
+  --bad: #c2283c;
+  --bad-soft: #fbe5e8;
+  --chart-1: #4f46e5;
+  --chart-2: #0891b2;
+  --chart-grid: #e7e9f1;
+  --ring: #4f46e5;
+}
+
+.dark {
+  --bg: #090d18;
+  --panel: #0e1322;
+  --sunken: #0b1020;
+  --line: #1b2236;
+  --line-strong: #283149;
+  --ink: #e7eaf3;
+  --ink-2: #c1c7d8;
+  --muted: #8790a8;
+  --primary: #6366f1;
+  --primary-hover: #7477f4;
+  --primary-soft: #1b1d45;
+  --on-primary: #ffffff;
+  --signal: #22d3ee;
+  --signal-soft: #0b2a35;
+  --good: #4ade80;
+  --good-soft: #0f2a1b;
+  --warn: #fbbf24;
+  --warn-soft: #2c220b;
+  --bad: #f87185;
+  --bad-soft: #2f1218;
+  --chart-1: #6366f1;
+  --chart-2: #0ea5c6;
+  --chart-grid: #182036;
+  --ring: #818cf8;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-panel: var(--panel);
+  --color-sunken: var(--sunken);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-muted: var(--muted);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-soft: var(--primary-soft);
+  --color-on-primary: var(--on-primary);
+  --color-signal: var(--signal);
+  --color-signal-soft: var(--signal-soft);
+  --color-good: var(--good);
+  --color-good-soft: var(--good-soft);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
+  --color-bad: var(--bad);
+  --color-bad-soft: var(--bad-soft);
+  --color-ring: var(--ring);
+  --font-sans: 'Instrument Sans Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-code: 'Martian Mono Variable', ui-monospace, 'Cascadia Code', monospace;
+  --radius-control: 7px;
+  --radius-panel: 12px;
+  --text-display: 3.75rem;
+  --text-display--line-height: 1.02;
+  --text-display--letter-spacing: -0.035em;
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+  html.dark {
+    color-scheme: dark;
+  }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 15px;
+    line-height: 1.55;
+    font-feature-settings: 'ss01', 'cv11';
+  }
+  ::selection {
+    background: color-mix(in oklab, var(--primary) 35%, transparent);
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  h1, h2, h3 {
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+}
+
+@layer components {
+  /* Short codes and destinations: the only place the mono face appears. */
+  .code-text {
+    font-family: var(--font-code);
+    font-size: 0.86em;
+    letter-spacing: -0.01em;
+    font-variant-ligatures: none;
+  }
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+  .skeleton {
+    background: linear-gradient(90deg, var(--sunken) 0%, var(--line) 50%, var(--sunken) 100%);
+    background-size: 200% 100%;
+    animation: shimmer 1.4s ease-in-out infinite;
+    border-radius: 6px;
+  }
+  .live-dot {
+    position: relative;
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    border-radius: 999px;
+    background: var(--signal);
+  }
+  .live-dot::after {
+    content: '';
+    position: absolute;
+    inset: -4px;
+    border-radius: inherit;
+    border: 1.5px solid var(--signal);
+    opacity: 0;
+    animation: ping 2.4s cubic-bezier(0, 0, 0.2, 1) infinite;
+  }
+}
+
+@keyframes shimmer {
+  from { background-position: 200% 0; }
+  to { background-position: -200% 0; }
+}
+@keyframes ping {
+  0% { transform: scale(0.6); opacity: 0.8; }
+  80%, 100% { transform: scale(1.6); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes dialog-in {
+  from { opacity: 0; transform: translate(-50%, -48%) scale(0.98); }
+  to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+}
+@keyframes menu-in {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}

@@ -1,0 +1,15 @@
+# Production profile: JSON logs, secure cookies, no ephemeral secrets.
+app:
+  jwt:
+    allow-ephemeral-secret: false
+    cookie-secure: ${COOKIE_SECURE:true}
+  mail:
+    log-reset-links: false
+
+logging:
+  structured:
+    format:
+      console: ecs
+  level:
+    root: INFO
+    com.scaleurl: INFO

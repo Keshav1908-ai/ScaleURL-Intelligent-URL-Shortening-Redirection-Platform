@@ -1,0 +1,247 @@
+spring:
+  application:
+    name: scaleurl
+  config:
+    # Optional KEY=VALUE file next to where the app is started (see .env.example).
+    # Real environment variables take precedence over it.
+    import: optional:file:.env[.properties]
+  profiles:
+    default: dev
+  threads:
+    virtual:
+      enabled: true
+
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/scaleurl}
+    username: ${DB_USERNAME:scaleurl}
+    password: ${DB_PASSWORD:}
+    hikari:
+      pool-name: scaleurl-db
+      maximum-pool-size: ${DB_POOL_MAX_SIZE:20}
+      minimum-idle: ${DB_POOL_MIN_IDLE:5}
+      connection-timeout: 5000
+      max-lifetime: 1800000
+
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+          batch_size: 50
+        order_inserts: true
+        order_updates: true
+
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+      database: ${REDIS_DATABASE:0}
+      # Short timeouts: a slow/unavailable Redis must not stall redirects.
+      timeout: ${REDIS_TIMEOUT:500ms}
+      connect-timeout: ${REDIS_CONNECT_TIMEOUT:1s}
+      # Redis holds cache entries and counters only, never Spring Data repositories.
+      repositories:
+        enabled: false
+
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+    deserialization:
+      fail-on-unknown-properties: false
+
+  mvc:
+    problemdetails:
+      enabled: false
+
+server:
+  port: ${PORT:8080}
+  shutdown: graceful
+  # Only trust X-Forwarded-* when actually running behind a proxy you control,
+  # otherwise clients could spoof their IP to dodge rate limits.
+  forward-headers-strategy: ${FORWARD_HEADERS_STRATEGY:none}
+  error:
+    whitelabel:
+      enabled: false
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: when-authorized
+      roles: ADMIN
+      probes:
+        enabled: true
+      status:
+        # Redis outage => DEGRADED (HTTP 200): the app keeps serving from PostgreSQL.
+        order: DOWN,OUT_OF_SERVICE,DEGRADED,UP,UNKNOWN
+        http-mapping:
+          DEGRADED: 200
+      group:
+        readiness:
+          include: readinessState,db
+  health:
+    redis:
+      # Replaced by com.scaleurl.config.RedisHealthIndicator (PING-based)
+      enabled: false
+  info:
+    env:
+      enabled: true
+
+info:
+  app:
+    name: ScaleURL
+    version: 1.0.0
+
+app:
+  # Base URL that short links are built from. Redirects are served by this backend.
+  public-base-url: ${PUBLIC_BASE_URL:http://localhost:8080}
+  frontend-url: ${FRONTEND_URL:http://localhost:5173}
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173}
+
+  jwt:
+    # Required in production (>= 32 bytes). The dev profile may generate an
+    # ephemeral one; refresh tokens are DB-backed so sessions survive restarts.
+    secret: ${JWT_SECRET:}
+    allow-ephemeral-secret: false
+    issuer: scaleurl
+    access-token-ttl: ${JWT_ACCESS_TTL:15m}
+    refresh-token-ttl: ${JWT_REFRESH_TTL:30d}
+    session-refresh-token-ttl: 1d
+    cookie-name: scaleurl_rt
+    cookie-secure: ${COOKIE_SECURE:false}
+    # Window in which re-presenting a just-rotated token is treated as a
+    # benign concurrent refresh (two tabs) rather than token theft.
+    rotation-grace-period: 10s
+
+  short-code:
+    default-length: 7
+    min-length: 5
+    max-length: 12
+    max-attempts: 8
+
+  alias:
+    min-length: 3
+    max-length: 50
+    # Paths that can never be claimed as aliases (API, ops and SPA routes).
+    reserved:
+      - api
+      - actuator
+      - admin
+      - administrator
+      - assets
+      - static
+      - public
+      - health
+      - login
+      - logout
+      - register
+      - signup
+      - signin
+      - auth
+      - dashboard
+      - links
+      - create
+      - analytics
+      - settings
+      - help
+      - docs
+      - documentation
+      - forgot-password
+      - reset-password
+      - favicon.ico
+      - robots.txt
+      - sitemap.xml
+      - scaleurl
+      - www
+      - app
+      - status
+      - error
+      - support
+
+  url:
+    max-length: 2048
+    # Blocks localhost, private, loopback and link-local destinations.
+    allow-private-hosts: ${ALLOW_PRIVATE_HOSTS:false}
+    blocked-hosts: ${BLOCKED_HOSTS:}
+
+  links:
+    max-expiry: 3650d
+    min-expiry-lead: 1m
+
+  guest:
+    enabled: ${GUEST_SHORTENING_ENABLED:true}
+    default-expiry: 7d
+    max-expiry: 30d
+
+  cache:
+    key-prefix: scaleurl
+    ttl: ${CACHE_TTL:1h}
+    negative-ttl: 60s
+    tombstone-ttl: 5m
+    # After a Redis error, skip Redis for this long instead of paying a
+    # timeout on every request.
+    failure-backoff: 5s
+
+  analytics:
+    hash-secret: ${ANALYTICS_HASH_SECRET:}
+    dedupe-window: 10s
+    # Clicks wait here between the redirect and the database. When the queue is full,
+    # new events are dropped (and counted) rather than slowing redirects down.
+    queue-capacity: ${CLICK_QUEUE_CAPACITY:100000}
+    flush-interval: 500ms
+    batch-size: ${CLICK_BATCH_SIZE:1000}
+    # Threads draining the queue in parallel; see docs/PERFORMANCE.md for measurements.
+    writer-threads: ${CLICK_WRITER_THREADS:4}
+    trust-country-header: ${TRUST_COUNTRY_HEADER:false}
+    country-header: ${COUNTRY_HEADER:CF-IPCountry}
+    max-range: 400d
+
+  rate-limit:
+    enabled: ${RATE_LIMIT_ENABLED:true}
+    policies:
+      auth:
+        limit: ${RATE_LIMIT_AUTH:10}
+        window: 1m
+      create-guest:
+        limit: ${RATE_LIMIT_CREATE_GUEST:10}
+        window: 10m
+      create-user:
+        limit: ${RATE_LIMIT_CREATE_USER:120}
+        window: 1m
+      check-alias:
+        limit: ${RATE_LIMIT_CHECK_ALIAS:120}
+        window: 1m
+      redirect:
+        limit: ${RATE_LIMIT_REDIRECT:600}
+        window: 1m
+      api:
+        limit: ${RATE_LIMIT_API:600}
+        window: 1m
+
+  cleanup:
+    cron: ${CLEANUP_CRON:0 */5 * * * *}
+    # Expired links are kept (with their analytics) unless this is > 0.
+    purge-expired-after-days: ${PURGE_EXPIRED_AFTER_DAYS:0}
+
+  admin:
+    bootstrap-email: ${ADMIN_EMAIL:}
+    bootstrap-password: ${ADMIN_PASSWORD:}
+    bootstrap-name: ${ADMIN_NAME:Administrator}
+
+  mail:
+    # No SMTP integration ships with v1. When true, password-reset links are
+    # written to the application log so the flow is usable locally.
+    log-reset-links: false
+    reset-token-ttl: 30m

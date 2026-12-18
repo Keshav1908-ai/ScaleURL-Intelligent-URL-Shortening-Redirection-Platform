@@ -1,0 +1,7 @@
+target/
+.local-infra/
+*.log
+.idea/
+*.iml
+.vscode/
+.env
