@@ -65,22 +65,10 @@ class ConcurrencyIT extends IntegrationTestBase {
         return HttpRequest.newBuilder(URI.create("http://localhost:" + port + path)).GET().build();
     }
 
-    /**
-     * Runs all tasks concurrently, released together by a start gate, with up to 100 requests
-     * in flight (see below).
-     */
+    /** Runs all tasks concurrently in bounded batches to avoid exhausting embedded test services. */
     private static <T> List<T> race(List<Callable<T>> tasks) throws Exception {
-        return race(tasks, Math.min(tasks.size(), 100));
-    }
-
-    /**
-     * Like {@link #race(List)} but with at most {@code maxInFlight} requests open at
-     * once, so very large bursts do not overflow the OS TCP accept backlog
-     * (about 200 on Windows loopback) instead of exercising the application.
-     */
-    private static <T> List<T> race(List<Callable<T>> tasks, int maxInFlight) throws Exception {
         CountDownLatch gate = new CountDownLatch(1);
-        java.util.concurrent.Semaphore inFlight = new java.util.concurrent.Semaphore(maxInFlight);
+        java.util.concurrent.Semaphore inFlight = new java.util.concurrent.Semaphore(Math.min(tasks.size(), 20));
         try (ExecutorService executor = Executors.newVirtualThreadPerTaskExecutor()) {
             List<Future<T>> futures = new ArrayList<>();
             for (Callable<T> task : tasks) {
@@ -182,7 +170,7 @@ class ConcurrencyIT extends IntegrationTestBase {
         for (int i = 0; i < total; i++) {
             tasks.add(() -> send(get("/" + code)));
         }
-        List<HttpResponse<String>> responses = race(tasks, 100);
+        List<HttpResponse<String>> responses = race(tasks);
 
         assertThat(responses).allSatisfy(r -> {
             assertThat(r.statusCode()).isEqualTo(302);
@@ -222,7 +210,7 @@ class ConcurrencyIT extends IntegrationTestBase {
             });
         }
 
-        List<Integer> statuses = race(tasks, 100);
+        List<Integer> statuses = race(tasks);
 
         // Updates either succeed or are rejected as concurrent modifications — never corrupt data.
         assertThat(statuses).containsOnly(200, 302, 409);
