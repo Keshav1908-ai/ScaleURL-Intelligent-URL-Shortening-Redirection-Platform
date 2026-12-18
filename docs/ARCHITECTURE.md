@@ -1,6 +1,6 @@
 # Architecture
 
-ScaleURL is a **modular monolith**: a Spring Boot 3.5 service (Java 21) that owns
+ScaleURL is a **modular monolith**: a Spring Boot 3.5 service (Java 25) that owns
 PostgreSQL and uses Redis as an accelerator, plus a React single-page app that
 talks to it only through the REST API.
 

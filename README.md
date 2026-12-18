@@ -3,7 +3,7 @@ ScaleURL is a modern, scalable URL-shortening and redirection platform designed 
 
 ![Dashboard, dark theme](docs/screenshots/dark-dashboard.png)
 
-**Stack**: Java 21 · Spring Boot 3.5 · PostgreSQL · Redis · Flyway · React 19 · TypeScript · Vite · Tailwind CSS 4 · Radix UI · TanStack Query · Recharts
+**Stack**: Java 25 · Spring Boot 3.5 · PostgreSQL · Redis · Flyway · React 19 · TypeScript · Vite · Tailwind CSS 4 · Radix UI · TanStack Query · Recharts
 
 ## Quick start (no Docker, no installs beyond JDK and Node)
 

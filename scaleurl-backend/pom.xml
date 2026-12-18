@@ -18,8 +18,8 @@
     <description>URL shortening, redirection and analytics API</description>
 
     <properties>
-        <java.version>21</java.version>
-        <maven.compiler.release>21</maven.compiler.release>
+        <java.version>25</java.version>
+        <maven.compiler.release>25</maven.compiler.release>
         <jjwt.version>0.12.6</jjwt.version>
         <embedded-postgres.version>2.1.0</embedded-postgres.version>
         <embedded-redis.version>1.4.3</embedded-redis.version>

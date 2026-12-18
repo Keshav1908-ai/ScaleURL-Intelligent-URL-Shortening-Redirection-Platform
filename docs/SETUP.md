@@ -4,7 +4,7 @@ ScaleURL runs on a plain machine with no Docker. You need:
 
 | Tool | Version | Notes |
 |---|---|---|
-| JDK | 21 or newer | Maven comes with the project (`mvnw`) |
+| JDK | 25 or newer | Maven comes with the project (`mvnw`) |
 | Node.js | 20.19+ or 22.12+ | npm included |
 | PostgreSQL | 14 or newer | **or** the bundled launcher (option A) |
 | Redis | 6 or newer (Memurai on Windows) | **or** the bundled launcher; the app also runs without it, degraded |
